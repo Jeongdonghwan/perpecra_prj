@@ -8,7 +8,7 @@ import { BRAND, shareMeta } from '../../../lib/site';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return openRegions().map((region) => ({ region }));
+  return openRegions().slice(0, process.env.WEBBLOG ? 1 : undefined).map((region) => ({ region }));
 }
 const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 const KIND: Record<string, string> = { 시구: '시·구', 생활권: '생활권·역세권' };
