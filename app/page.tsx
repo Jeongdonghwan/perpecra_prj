@@ -2,13 +2,22 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { OPEN_PAGES, PHOTOS, PLACES, REGIONS, openRegions, regionPages, regionPath, pagePath, pageEncodedPath, inSitemap } from '../lib/data';
 import { W } from '../lib/compose';
+import { getPosts, postPath, postEncodedPath, ogKey } from '../lib/blog';
 import { BRAND, BIZ, CONTACT, HOMEPAGE, PHOTO_SRC, shareMeta } from '../lib/site';
 import { faqJsonLd, itemListJsonLd } from '../lib/jsonld';
 import { Actions, IconArrow, JsonLd, PlaceLink, SectionHead } from '../components/Common';
 
 const HOME_TITLE = `${BRAND} | 화성 철거·원상복구·공장철거 업체`;
 const HOME_DESC = `화성 병점구 ${BRAND}. 상가·인테리어·내부·공장철거와 원상복구, 폐기물 처리까지. 24시간 영업·연중무휴, 무료 견적.`;
-export const metadata: Metadata = {
+const BLOG_HOME_TITLE = `${BRAND} 블로그 | 철거·원상복구 글`;
+const BLOG_HOME_DESC = `${BRAND}가 쓰는 철거 블로그입니다. 상가 철거, 원상복구, 공장철거, 폐업 정리를 맡기기 전에 알아 둘 내용을 정리합니다.`;
+// WEBBLOG=1(서브도메인 블로그) 빌드면 블로그 홈 메타, 아니면 본 사이트 메타 그대로
+export const metadata: Metadata = process.env.WEBBLOG ? {
+  title: BLOG_HOME_TITLE,
+  description: BLOG_HOME_DESC,
+  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
+  ...shareMeta('blog', `${BRAND} 철거·원상복구 블로그`, { title: BLOG_HOME_TITLE, description: BLOG_HOME_DESC, url: '/' }),
+} : {
   title: HOME_TITLE,
   description: HOME_DESC,
   alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
@@ -49,7 +58,50 @@ const FAQ = [
 // 업체 홈페이지 '주요업무' 항목
 const SVC = ['상가철거', '인테리어철거', '내부철거', '공장철거', '원상복구', '완파', '폐기물 수거·운반·처리'];
 
+// WEBBLOG=1 빌드: 메인 첫 화면 + 바로 아래 최근 글. webblog_out.py 가 data-webblog-home 이 있는 index.html 만 남긴다
+function BlogHome() {
+  const posts = getPosts();
+  const hero = PHOTOS[0];
+  return (
+    <main data-webblog-home>
+      <JsonLd data={itemListJsonLd(posts.map((p) => ({ name: p.title, path: postEncodedPath(p), image: `/og/${encodeURIComponent(ogKey(p))}.jpg` })))} />
+      <section className="hero hero-home">
+        <div className="wrap hero-grid">
+          <div className="hero-text">
+            <p className="eyebrow">화성 병점구 · {BIZ.hoursShort}</p>
+            <h1 style={{ fontSize: 'clamp(1.9rem, 5.6vw, 4.6rem)' }}><span><i>{BRAND} 블로그,</i></span><span><i>철거 전에 읽는 글</i></span></h1>
+            <p className="hero-lead">{BRAND}는 화성 병점구에서 상가·인테리어·공장철거와 원상복구, 폐기물 처리를 합니다. 철거·원상복구를 맡기기 전에 알아 둘 내용을 글로 정리합니다.</p>
+            <Actions />
+          </div>
+          <figure className="hero-photo mask">
+            <img src={`/img/${hero.img}.webp`} alt={`${BRAND} ${hero.scene}`} width={hero.w} height={hero.h} />
+            <figcaption><b>{BRAND}</b>{hero.scene}</figcaption>
+          </figure>
+        </div>
+      </section>
+      <div className="wrap content">
+        <section className="sec">
+          <SectionHead no="" title="최신 블로그" sub={`${posts.length}편 · 새 글이 위에 옵니다.`} />
+          <ol className="post-list">
+            {posts.slice(0, 20).map((p) => (
+              <li key={p.slug} data-reveal>
+                <Link href={postPath(p)}>
+                  <span className="meta">{p.publishedAt.replace(/-/g, '.')}</span>
+                  <h3>{p.title}</h3>
+                  <p>{p.description}</p>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <p data-reveal><Link href="/blog/" className="more">전체 글 보기 <IconArrow /></Link></p>
+        </section>
+      </div>
+    </main>
+  );
+}
+
 export default function Home() {
+  if (process.env.WEBBLOG) return <BlogHome />;
   const regions = openRegions();
   const hubs = OPEN_PAGES.filter((p) => inSitemap(p)).slice(0, 30);
   const svcLink = (w: string) => OPEN_PAGES.find((p) => inSitemap(p) && p.word === w && p.place === '화성' && p.mod === '업체') || OPEN_PAGES.find((p) => p.word === w);
