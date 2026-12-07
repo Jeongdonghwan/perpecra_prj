@@ -9,8 +9,8 @@ import { Actions, IconArrow, JsonLd, PlaceLink, SectionHead } from '../component
 
 const HOME_TITLE = `${BRAND} | 화성 철거·원상복구·공장철거 업체`;
 const HOME_DESC = `화성 병점구 ${BRAND}. 상가·인테리어·내부·공장철거와 원상복구, 폐기물 처리까지. 24시간 영업·연중무휴, 무료 견적.`;
-const BLOG_HOME_TITLE = `${BRAND} 블로그 | 철거·원상복구 글`;
-const BLOG_HOME_DESC = `${BRAND}가 쓰는 철거 블로그입니다. 상가 철거, 원상복구, 공장철거, 폐업 정리를 맡기기 전에 알아 둘 내용을 정리합니다.`;
+const BLOG_HOME_TITLE = '화성·수원·안산·용인·평택·오산 철거·철거업체·원상복구 | 퍼펙트철거';
+const BLOG_HOME_DESC = '화성·수원·안산·용인·평택·오산·광명·군포·의왕·강남 철거·철거업체·원상복구·상가철거·인테리어철거·공장철거·폐업철거. 폐업 매입, 퍼펙트철거';
 // WEBBLOG=1(서브도메인 블로그) 빌드면 블로그 홈 메타, 아니면 본 사이트 메타 그대로
 export const metadata: Metadata = process.env.WEBBLOG ? {
   title: BLOG_HOME_TITLE,
@@ -81,7 +81,7 @@ function BlogHome() {
       </section>
       <div className="wrap content">
         <section className="sec">
-          <SectionHead no="" title="최신 블로그" sub={`${posts.length}편 · 새 글이 위에 옵니다.`} />
+          <SectionHead no="01" title="최신 블로그" sub={`${posts.length}편 · 새 글이 위에 옵니다.`} />
           <ol className="post-list">
             {posts.slice(0, 20).map((p) => (
               <li key={p.slug} data-reveal>
