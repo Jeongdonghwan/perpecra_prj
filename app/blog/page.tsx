@@ -7,8 +7,8 @@ import { breadcrumbJsonLd, itemListJsonLd } from '../../lib/jsonld';
 import { Actions, IconArrow, JsonLd } from '../../components/Common';
 import { BRAND, shareMeta } from '../../lib/site';
 
-const TITLE = `철거·원상복구 블로그 | ${BRAND}`;
-const DESC = `상가·매장 철거, 원상복구, 공장철거, 폐업 에어컨·주방기기 매입을 맡기기 전에 알아 둘 내용을 ${BRAND}가 글로 정리합니다.`;
+const TITLE = process.env.WEBBLOG ? '광명·군포·의왕·안산·강남 상가철거·원상복구·철거업체 | 퍼펙트철거' : `철거·원상복구 블로그 | ${BRAND}`;
+const DESC = process.env.WEBBLOG ? '광명·군포·의왕·안산·강남·화성·수원·용인·평택·오산 상가철거·원상복구·인테리어철거·폐업철거 전체 글. 견적 범위부터, 퍼펙트철거' : `상가·매장 철거, 원상복구, 공장철거, 폐업 에어컨·주방기기 매입을 맡기기 전에 알아 둘 내용을 ${BRAND}가 글로 정리합니다.`;
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
